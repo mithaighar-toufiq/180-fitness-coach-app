@@ -1,0 +1,15 @@
+{
+  "name": "180-fitness-coach-app",
+  "version": "1.0.0",
+  "description": "Exercise library, workout plans, workout log with stats, and BMI/BMR/TDEE calculator, backed by a real REST API.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "MITHAIGHAR TOUFIQ",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#180 Fitness Coach App — Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#17211a"/><path d="M8 26h7l3.5-9 5 16 3.5-7H40" fill="none" stroke="#b7e33c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="26" r="2.4" fill="#ff7a45"/></svg>
+    <div>
+      <h1>PulseForge</h1>
+      <p class="sub">#180 · Fitness Coach App · <span class="lvl">Advanced</span></p>
+    </div>
+  </div>
+  <div class="head-stats">
+    <div><strong id="statWeek">0</strong><span>Sessions this week</span></div>
+    <div><strong id="statStreak">0</strong><span>Day streak</span></div>
+    <div><strong id="statMinutes">0</strong><span>Total minutes</span></div>
+  </div>
+</header>
+
+<div class="banner">General fitness information only — not medical advice and not a substitute for a doctor, physiotherapist or certified trainer. Calorie, BMI and TDEE figures are rough estimates. Stop and seek medical help if you feel pain, dizziness or breathlessness. Sample data is marked as sample; everything is stored only in your browser.</div>
+
+<nav class="tabs" role="tablist">
+  <button type="button" class="tab active" data-tab="library">Exercise Library</button>
+  <button type="button" class="tab" data-tab="plans">Workout Plans</button>
+  <button type="button" class="tab" data-tab="log">Workout Log</button>
+  <button type="button" class="tab" data-tab="calc">BMI / TDEE Calculator</button>
+</nav>
+
+<main>
+  <!-- LIBRARY -->
+  <section id="tab-library" class="tabpage active">
+    <div class="toolbar">
+      <input id="exSearch" type="search" placeholder="Search exercise, muscle or equipment" aria-label="Search exercises">
+      <select id="exMuscle" aria-label="Filter by muscle"><option value="">All muscles</option></select>
+      <select id="exEquip" aria-label="Filter by equipment"><option value="">All equipment</option></select>
+      <select id="exLevel" aria-label="Filter by level">
+        <option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+      </select>
+      <select id="exSort" aria-label="Sort exercises">
+        <option value="name">Sort: Name A-Z</option>
+        <option value="kcal-desc">Sort: Kcal/min high first</option>
+        <option value="kcal-asc">Sort: Kcal/min low first</option>
+      </select>
+      <label class="chk"><input id="exFavOnly" type="checkbox"> Favourites only</label>
+      <button type="button" id="btnToggleExForm" class="btn primary">Add exercise</button>
+    </div>
+
+    <form id="exForm" class="panel form-panel" hidden>
+      <h2 id="exFormTitle">Add custom exercise</h2>
+      <div class="grid-form">
+        <label>Name *<input id="fExName" type="text" maxlength="60" placeholder="e.g. Incline Push-Up"></label>
+        <label>Muscle group *<input id="fExMuscle" type="text" maxlength="30" placeholder="e.g. Chest"></label>
+        <label>Equipment *<input id="fExEquip" type="text" maxlength="30" placeholder="e.g. Bodyweight"></label>
+        <label>Level
+          <select id="fExLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+        </label>
+        <label>Est. kcal per minute *<input id="fExKcal" type="number" min="1" max="30" step="0.5" placeholder="e.g. 8"></label>
+        <label class="wide">How to do it<textarea id="fExDesc" rows="2" maxlength="300" placeholder="Short form cues"></textarea></label>
+      </div>
+      <p class="error" id="exError" role="alert"></p>
+      <div class="row">
+        <button type="submit" class="btn primary" id="btnSaveEx">Save exercise</button>
+        <button type="button" class="btn" id="btnCancelEx">Cancel</button>
+      </div>
+    </form>
+
+    <p class="muted" id="exCount"></p>
+    <div id="exGrid" class="card-grid"></div>
+    <p class="muted" id="exEmpty" hidden>No exercise matches. Try clearing search or filters.</p>
+  </section>
+
+  <!-- PLANS -->
+  <section id="tab-plans" class="tabpage">
+    <div class="split">
+      <aside class="panel">
+        <h2>Your plans</h2>
+        <div id="planList" class="list"></div>
+        <form id="planForm">
+          <h3>New plan</h3>
+          <label>Plan name *<input id="fPlanName" type="text" maxlength="60" placeholder="e.g. Leg Day"></label>
+          <label>Goal<input id="fPlanGoal" type="text" maxlength="60" placeholder="e.g. Strength"></label>
+          <p class="error" id="planError" role="alert"></p>
+          <button type="submit" class="btn primary">Create plan</button>
+        </form>
+      </aside>
+      <section class="panel" id="planDetail"></section>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section id="tab-log" class="tabpage">
+    <div class="split">
+      <aside class="panel">
+        <h2 id="logFormTitle">Log a workout</h2>
+        <form id="logForm">
+          <label>Date *<input id="fLogDate" type="date"></label>
+          <label>Title *<input id="fLogTitle" type="text" maxlength="60" placeholder="e.g. Morning full body"></label>
+          <label>Duration (minutes) *<input id="fLogMinutes" type="number" min="1" max="600" step="1" placeholder="e.g. 45"></label>
+          <label>Intensity
+            <select id="fLogIntensity"><option value="low">Low</option><option value="moderate" selected>Moderate</option><option value="high">High</option></select>
+          </label>
+          <label>Notes<textarea id="fLogNotes" rows="2" maxlength="200" placeholder="How it felt"></textarea></label>
+          <p class="error" id="logError" role="alert"></p>
+          <div class="row">
+            <button type="submit" class="btn primary" id="btnSaveLog">Save workout</button>
+            <button type="button" class="btn" id="btnCancelLog" hidden>Cancel edit</button>
+          </div>
+        </form>
+        <h3>Last 7 days (minutes)</h3>
+        <div id="weekChart"></div>
+        <div class="stat-grid" id="logStats"></div>
+      </aside>
+      <section class="panel">
+        <h2>History</h2>
+        <div id="logList" class="list"></div>
+        <p class="muted" id="logEmpty" hidden>No workouts logged yet. Log your first one on the left.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- CALC -->
+  <section id="tab-calc" class="tabpage">
+    <div class="split">
+      <form class="panel" id="calcForm">
+        <h2>BMI, BMR and TDEE estimates</h2>
+        <div class="grid-form">
+          <label>Height (cm) *<input id="fHeight" type="number" min="100" max="250" step="0.1" placeholder="e.g. 170"></label>
+          <label>Weight (kg) *<input id="fWeight" type="number" min="25" max="350" step="0.1" placeholder="e.g. 68"></label>
+          <label>Age (years) *<input id="fAge" type="number" min="10" max="100" step="1" placeholder="e.g. 28"></label>
+          <label>Sex (for BMR formula)
+            <select id="fSex"><option value="male">Male</option><option value="female">Female</option></select>
+          </label>
+          <label>Activity level
+            <select id="fActivity">
+              <option value="1.2">Sedentary (desk work)</option>
+              <option value="1.375">Light (1-3 days/week)</option>
+              <option value="1.55" selected>Moderate (3-5 days/week)</option>
+              <option value="1.725">Active (6-7 days/week)</option>
+              <option value="1.9">Athlete (physical job + training)</option>
+            </select>
+          </label>
+        </div>
+        <p class="error" id="calcError" role="alert"></p>
+        <button type="submit" class="btn primary">Calculate estimates</button>
+        <p class="muted small">BMR uses the Mifflin-St Jeor equation. These are population estimates and can be off by 10% or more for an individual. For personal health decisions, consult a doctor or registered dietitian.</p>
+      </form>
+      <section class="panel" id="calcResult">
+        <h2>Your estimates</h2>
+        <p class="muted">Fill the form and calculate. Results appear here.</p>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>PulseForge — sample data is labelled; your data stays in this browser (localStorage).</span>
+  <strong>Built by MITHAIGHAR TOUFIQ</strong>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
